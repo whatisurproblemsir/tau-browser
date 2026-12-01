@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https: http:; connect-src 'self'; base-uri 'none'; form-action 'none'; worker-src 'self'; object-src 'none'; require-trusted-types-for 'script'; trusted-types dompurify tau-ui;" />
+  <title>Tau</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="aether-glass" data-glass="on" data-wallpaper="aurora" data-motion-intensity="balanced" data-motion-style="kinetic-silk">
+  <div id="app" class="app-root" data-layout="horizon">
+    <!-- 3-Island Floating Glass Topbar + Preload GPU Progress Line -->
+    <header id="topbar" class="topbar">
+      <!-- Island 1: Brand & Navigation -->
+      <div class="top-island left-island">
+        <button id="btn-sidebar-toggle" class="icon-btn" title="사이드바 토글 (Ctrl+B)" data-icon="sidebar"></button>
+        <div class="brand-lockup" title="Tau Browser">
+          <span class="brand-mark" data-icon="tauLogo"></span>
+          <span class="brand-name">Tau</span>
+        </div>
+        <div class="nav-cluster">
+          <button id="btn-back" class="icon-btn" title="뒤로 (Alt+Left)" data-icon="back"></button>
+          <button id="btn-forward" class="icon-btn" title="앞으로 (Alt+Right)" data-icon="forward"></button>
+          <button id="btn-reload" class="icon-btn" title="새로고침 (Ctrl+R)" data-icon="reload"></button>
+          <button id="btn-nav-new-tab" class="icon-btn" title="새 탭 (Ctrl+T)" data-icon="plus"></button>
+        </div>
+      </div>
+
+      <!-- Island 2: Center Capsule Omnibox (Shields + Telemetry + Translate + PureRead + Clean Share + Vision AI) -->
+      <div class="omnibox-wrap">
+        <div id="omnibox" class="omnibox">
+          <button id="btn-security-shield" class="shield-pill" title="Shields & 보안 감사">
+            <span class="shield-pill-icon" data-icon="shield"></span>
+            <span id="shield-count" class="tabular-nums">0</span>
+          </button>
+          <span id="vault-mode-pill" class="vault-badge hidden">
+            <span data-icon="vault"></span>
+            <span data-i18n="vaultBadge">보안탭 RAM</span>
+          </span>
+          <span id="omni-match-icon" class="omni-match-icon hidden"></span>
+          <input
+            id="url-input"
+            class="url-input"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            data-i18n-placeholder="omniboxPlaceholder"
+            placeholder="URL 입력, localhost:3000, !bang 또는 수식 (Ctrl+L)..."
+          />
+          <span id="load-time-badge" class="load-time-badge hidden" title="페이지 로딩 속도">0ms</span>
+          <button id="btn-keychain-fill" class="icon-btn subtle" title="Tau 키체인 자동 완성 (비밀번호 / 주소 / 카드)" data-icon="key"></button>
+          <button id="btn-translate-page" class="icon-btn subtle" data-i18n-title="translatePage" title="페이지 번역" data-icon="languages"></button>
+          <button id="btn-reader-mode" class="icon-btn subtle" data-i18n-title="readerMode" title="PureRead 읽기 모드 (Alt+R)" data-icon="book"></button>
+          <button id="btn-clean-share" class="icon-btn subtle" data-i18n-title="cleanShare" title="클린 공유 & QR" data-icon="qr"></button>
+          <button id="btn-lens-capture" class="icon-btn subtle" data-i18n-title="lensAnalyze" title="Vision AI 화면 분석" data-icon="lens"></button>
+          <button id="btn-cws-install" class="cws-install-pill hidden" title="Web Store 확장프로그램 바로 설치">
+            <span data-icon="download"></span>
+            <span>Install</span>
+          </button>
+          <button id="btn-bookmark-toggle" class="icon-btn subtle" title="북마크 추가/제거" data-icon="bookmark"></button>
+        </div>
+        <div id="omnibox-dropdown" class="omnibox-dropdown hidden"></div>
+      </div>
+
+      <!-- Island 3: Extensions, Split View Split, Vault/Shred & Window Controls -->
+      <div class="top-island right-island">
+        <div id="extension-toolbar" class="extension-toolbar"></div>
+
+        <button id="btn-glass-quick" class="icon-btn" title="글래스 투명 빠른 전환" data-icon="droplet"></button>
+        <button id="btn-autodark" class="icon-btn" title="웹사이트 강제 다크모드" data-icon="moon"></button>
+        <button id="btn-split-cycle" class="icon-btn" title="분할 화면 순환 (1 / 2 / 4)" data-icon="split"></button>
+        <button id="btn-tab-overview" class="icon-btn" title="탭 그리드 오버뷰 (Ctrl+Shift+O)" data-icon="grid"></button>
+        <button id="btn-privacy-curtain" class="icon-btn" title="프라이버시 블러 커튼 (Alt+L)" data-icon="eyeOff"></button>
+        <button id="btn-zen-mode" class="icon-btn" title="포커스 몰입 모드 (Alt+Z)" data-icon="zen"></button>
+
+        <button id="btn-profile-pill" class="profile-pill hidden" title="프로필"></button>
+        <button id="btn-lockdown-pill" class="lockdown-pill hidden" title="최고 보안 모드가 켜져 있습니다"><span data-icon="lock"></span><span>최고 보안</span></button>
+        <button id="btn-top-new-vault-pill" class="vault-mini-btn" title="무기록 보안탭 (Ctrl+Shift+N)">
+          <span data-icon="vault"></span>
+          <span data-i18n="newVault">+ 보안탭</span>
+        </button>
+        <button id="btn-panic-shred" class="panic-btn" title="보안탭 즉시 파쇄 (Ctrl+Shift+X)">
+          <span data-icon="shred"></span>
+          <span data-i18n="shred">SHRED</span>
+        </button>
+
+        <button id="btn-main-menu" class="icon-btn main-menu-btn" title="Tau 메뉴 (Alt+E)" data-icon="moreVertical"></button>
+
+        <div class="window-controls">
+          <button id="win-min" class="win-btn" title="최소화" data-icon="minimize"></button>
+          <button id="win-max" class="win-btn" title="최대화" data-icon="maximize"></button>
+          <button id="win-close" class="win-btn close" title="닫기" data-icon="close"></button>
+        </div>
+      </div>
+
+      <div id="hyperload-bar" class="hyperload-bar"></div>
+    </header>
+
+    <!-- Tab Strip -->
+    <div id="top-tabstrip" class="top-tabstrip">
+      <button id="btn-ws-menu-top" class="ws-selector-pill" title="워크스페이스 전환">
+        <span class="ws-dot"></span>
+        <span class="ws-active-name">개발 공간</span>
+        <span class="ws-chevron" data-icon="chevronDown"></span>
+      </button>
+      <div id="top-tabs-list" class="top-tabs-list"></div>
+      <div class="top-tabstrip-actions">
+        <button id="btn-auto-islands" class="chip-btn xs" title="도메인별 Tab Cluster 자동 그룹화">
+          <span data-icon="layers"></span>
+          <span data-i18n="autoGroup">아일랜드 묶기</span>
+        </button>
+        <button id="btn-top-new-tab" class="icon-btn xs" title="새 탭 (Ctrl+T)" data-icon="plus"></button>
+      </div>
+    </div>
+
+    <!-- Optional Bookmarks Bar -->
+    <div id="bookmarks-bar" class="bookmarks-bar hidden"></div>
+
+    <!-- Find-in-Page Floating Bar (Ctrl+F) -->
+    <div id="find-bar" class="find-bar hidden">
+      <span data-icon="search"></span>
+      <input id="find-input" type="text" data-i18n-placeholder="findPlaceholder" placeholder="페이지 내 검색..." />
+      <span id="find-count" class="tabular-nums find-count">0/0</span>
+      <button id="btn-find-prev" class="icon-btn xs" title="이전" data-icon="back"></button>
+      <button id="btn-find-next" class="icon-btn xs" title="다음" data-icon="forward"></button>
+      <button id="btn-find-close" class="icon-btn xs" title="닫기" data-icon="close"></button>
+    </div>
+
+    <!-- Main Shell -->
+    <div class="main-shell">
+      <!-- Far-Left Speed Rail (48px) -->
+      <nav id="speed-rail" class="speed-rail" aria-label="Tau Speed Rail">
+        <div class="rail-group">
+          <button class="rail-btn" data-hub="webpanel" data-i18n-title="railWebPanel" title="사이드 패널" data-icon="panel"></button>
+          <button class="rail-btn" data-hub="pinboard" data-i18n-title="railPinboard" title="Pinboard 보드" data-icon="pin"></button>
+          <button class="rail-btn" data-hub="reading" data-i18n-title="railReading" title="나중에 읽기" data-icon="reading"></button>
+          <button class="rail-btn" data-hub="gx" data-i18n-title="railGx" title="Resource Monitor" data-icon="gauge"></button>
+          <button class="rail-btn" data-hub="boosts" data-i18n-title="railBoosts" title="Page Boosts · 스냅샷" data-icon="wand"></button>
+        </div>
+        <div class="rail-sep"></div>
+        <div id="rail-sites" class="rail-sites" aria-label="Pinned sites"></div>
+        <button id="btn-rail-add" class="rail-btn rail-add" title="레일에 사이트 또는 북마크 추가" data-icon="plus"></button>
+        <div class="rail-spacer"></div>
+        <div class="rail-group">
+          <button id="btn-downloads" class="rail-btn" title="다운로드 관리자" data-icon="download"></button>
+          <button id="btn-capture-page" class="rail-btn" title="스크린샷 (Ctrl+Shift+S)" data-icon="camera"></button>
+          <button id="btn-dev-drawer" class="rail-btn" data-i18n-title="railDev" title="개발 워크벤치 (Ctrl+Shift+D)" data-icon="terminal"></button>
+          <button id="btn-ai-drawer" class="rail-btn" data-i18n-title="railAi" title="Vision AI 코파일럿 (Ctrl+J)" data-icon="spark"></button>
+          <button id="btn-ext-modal" class="rail-btn" data-i18n-title="railExt" title="확장프로그램 센터" data-icon="puzzle"></button>
+          <button id="btn-open-settings" class="rail-btn" data-i18n-title="railSettings" title="설정 (Ctrl+,)" data-icon="settings"></button>
+        </div>
+      </nav>
+
+      <!-- Monolith Vertical Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <button id="btn-ws-menu-side" class="ws-selector-pill full" title="워크스페이스 컨테이너 전환">
+          <span class="ws-dot"></span>
+          <span class="ws-active-name">개발 공간</span>
+          <span class="ws-chevron" data-icon="chevronDown"></span>
+        </button>
+
+        <div class="sidebar-actions">
+          <button id="btn-new-tab" class="sidebar-cta" title="새 탭 (Ctrl+T)">
+            <span data-icon="plus"></span>
+            <span data-i18n="newTab">새 탭</span>
+          </button>
+          <button id="btn-new-vault-tab" class="sidebar-cta vault" title="무기록 보안탭 열기 (Ctrl+Shift+N)">
+            <span data-icon="vault"></span>
+            <span data-i18n="newVault">+ 보안탭</span>
+          </button>
+        </div>
+
+        <div class="tab-scroll-area">
+          <div class="tab-group-header">
+            <span id="workspace-label">CONTAINER TABS</span>
+            <span id="workspace-tab-count" class="tabular-nums">0</span>
+          </div>
+          <div id="standard-tab-list" class="tab-list"></div>
+
+          <div class="tab-group-header vault-header">
+            <span>VAULT RAM ONLY</span>
+            <span id="vault-tab-count" class="tabular-nums">0</span>
+          </div>
+          <div id="vault-tab-list" class="tab-list"></div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="footer-dual-pills">
+            <div id="pomodoro-pill" class="pomodoro-pill" title="집중 포모도로 타이머">
+              <span data-icon="clock"></span>
+              <span id="pomodoro-time" class="tabular-nums">25:00</span>
+            </div>
+            <button id="btn-focus-sound" class="sound-pill" title="집중 사운드스케이프 (Off / Brown / Rain / Gamma)">
+              <span data-icon="headphones"></span>
+              <span id="focus-sound-label">Sound Off</span>
+            </button>
+          </div>
+          <button id="btn-command-palette" class="footer-btn" title="커맨드 팔레트 (Ctrl+K)">
+            <span data-icon="search"></span>
+            <span data-i18n="cmdPalette">명령 팔레트</span>
+            <kbd>Ctrl+K</kbd>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Slide-Out Modular Hub Drawer -->
+      <aside id="hub-drawer" class="hub-drawer hidden" aria-label="Modular Hub">
+        <div class="hub-resize" id="hub-resize" title="드래그해서 너비 조절" aria-hidden="true"></div>
+        <div class="drawer-header">
+          <div class="drawer-title">
+            <span id="hub-title">Resource Monitor</span>
+          </div>
+          <button id="btn-close-hub" class="icon-btn xs" data-icon="close"></button>
+        </div>
+
+        <!-- Side Panel Web Panel & Quick Notes View -->
+        <div id="hub-webpanel" class="hub-body hidden">
+          <div class="hub-pills">
+            <button class="chip-btn active" data-wp-url="https://devdocs.io">DevDocs</button>
+            <button class="chip-btn" data-wp-url="https://translate.google.com">Translate</button>
+            <button class="chip-btn" data-wp-url="https://github.com">GitHub</button>
+          </div>
+          <div class="api-url-row">
+            <div class="wp-nav">
+              <button id="btn-wp-back" class="icon-btn xs" title="뒤로" aria-label="뒤로" data-icon="back"></button>
+              <button id="btn-wp-forward" class="icon-btn xs" title="앞으로" aria-label="앞으로" data-icon="forward"></button>
+              <button id="btn-wp-reload" class="icon-btn xs" title="새로고침" aria-label="새로고침" data-icon="reload"></button>
+            </div>
+            <input id="wp-custom-url" class="text-input" type="text" placeholder="사이드 웹 패널 URL..." />
+            <button id="btn-wp-go" class="chip-btn accent">Go</button>
+          </div>
+          <div id="wp-webview-host" class="wp-webview-host"></div>
+          <div class="flow-box">
+            <div class="util-head"><span>Tau Quick Notes 빠른 메모</span></div>
+            <div class="api-url-row">
+              <input id="flow-input" class="text-input" type="text" placeholder="메모 또는 URL 저장..." />
+              <button id="btn-flow-add" class="chip-btn accent">+</button>
+            </div>
+            <div id="flow-list" class="audit-list" style="max-height:110px"></div>
+          </div>
+        </div>
+
+        <!-- Pinboard View -->
+        <div id="hub-pinboard" class="hub-body hidden">
+          <button id="btn-pin-current" class="chip-btn accent" style="width:100%;justify-content:center">현재 탭 Pinboard에 고정</button>
+          <div id="pinboard-list" class="ext-list"></div>
+        </div>
+
+        <!-- Reading List View -->
+        <div id="hub-reading" class="hub-body hidden">
+          <button id="btn-reading-add" class="chip-btn accent" style="width:100%;justify-content:center">현재 페이지 읽기 목록에 추가</button>
+          <div id="reading-list" class="ext-list"></div>
+        </div>
+
+        <!-- Resource Monitor Resource Limiter & Performance View -->
+        <div id="hub-gx" class="hub-body hidden">
+          <div class="gx-gauges-grid">
+            <div class="stat-box">
+              <span class="stat-value tabular-nums" id="gx-ram-val">0 MB</span>
+              <span class="stat-label">브라우저 RAM 점유</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value tabular-nums" id="gx-cpu-val">0%</span>
+              <span class="stat-label">CPU 사용률</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value tabular-nums" id="gx-proc-val">0</span>
+              <span class="stat-label">프로세스 수</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-value tabular-nums" id="gx-sys-val">-</span>
+              <span class="stat-label">여유 / 전체 RAM</span>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <span data-i18n="secMemorySaver">비활성 탭 자동 절전 (Memory Saver)</span>
+            <label class="ui-switch"><input type="checkbox" id="gx-memory-saver" checked /><span class="ui-slider"></span></label>
+          </div>
+          <div class="toggle-row">
+            <span data-i18n="secEnergySaver">배터리 절약 모드 (30fps 프레임 제한)</span>
+            <label class="ui-switch"><input type="checkbox" id="gx-energy-saver" /><span class="ui-slider"></span></label>
+          </div>
+
+          <button id="btn-gx-sleep-now" class="chip-btn accent" style="width:100%;justify-content:center">비활성 백그라운드 탭 지금 절전 (RAM 확보)</button>
+
+          <label class="field-label" data-i18n="secNetLimiter">네트워크 대역폭 제한 (CDP Throttling)</label>
+          <div class="option-cards-grid" id="gx-net-presets">
+            <button class="opt-card active" data-gx-net="unlimited"><strong>Unlimited</strong><span>무제한</span></button>
+            <button class="opt-card" data-gx-net="gx-cap-1mb"><strong>1 MB/s Cap</strong><span>Core 대역폭 제한</span></button>
+            <button class="opt-card" data-gx-net="fast4g"><strong>Fast 4G</strong><span>1.5 MB/s · 40ms</span></button>
+            <button class="opt-card" data-gx-net="slow3g"><strong>Slow 3G</strong><span>400 KB/s · 250ms</span></button>
+            <button class="opt-card" data-gx-net="offline"><strong>Offline</strong><span>오프라인 테스트</span></button>
+          </div>
+        </div>
+
+        <!-- Page Boosts & Session Snapshots View -->
+        <div id="hub-boosts" class="hub-body hidden">
+          <div class="util-head">
+            <span>Page Boosts · 사이트 실시간 변형</span>
+            <span id="boost-host-badge" class="status-badge">GLOBAL</span>
+          </div>
+          <div class="boost-grid" id="boost-presets-grid">
+            <button class="opt-card" data-boost-preset="kill-sticky"><strong>Sticky 제거</strong><span>상단 고정 배너 해제</span></button>
+            <button class="opt-card" data-boost-preset="grayscale"><strong>Focus 흑백</strong><span>집중용 무채색</span></button>
+            <button class="opt-card" data-boost-preset="dim-media"><strong>미디어 눈보호</strong><span>이미지/영상 밝기 완화</span></button>
+            <button class="opt-card" data-boost-preset="clean-typo"><strong>깔끔한 본문</strong><span>가독성 폰트/줄간격</span></button>
+          </div>
+          <label class="field-label">사이트 전용 Custom CSS</label>
+          <textarea id="boost-custom-css" class="code-textarea sm" spellcheck="false" placeholder="body { max-width: 960px; margin: auto; }"></textarea>
+          <div class="boost-action-row">
+            <button id="btn-apply-boost" class="chip-btn accent" style="flex:1;justify-content:center">현재 사이트에 Boost 적용 &amp; 저장</button>
+            <button id="btn-reset-boost" class="chip-btn" title="현재 사이트 Boost 초기화">초기화</button>
+          </div>
+
+          <div class="flow-box">
+            <div class="util-head"><span>Session Snapshots · 워크스페이스 스냅샷</span></div>
+            <div class="api-url-row">
+              <input id="snapshot-name-input" class="text-input" type="text" placeholder="스냅샷 이름 (예: API 작업중)..." />
+              <button id="btn-save-snapshot" class="chip-btn accent">저장</button>
+            </div>
+            <div id="snapshot-list" class="audit-list" style="max-height:170px"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Quad-Capable Viewport Stage -->
+      <main id="viewport-stage" class="viewport-stage" data-split-mode="single">
+        <div id="pane-0" class="viewport-pane active-pane" data-pane-idx="0">
+          <div class="pane-mini-bar hidden" id="pane-bar-0">
+            <span class="pane-label" id="pane-label-0">PANE 1</span>
+            <div class="pane-mini-controls">
+              <button class="chip-btn xs" id="btn-zoom-out">-</button>
+              <span id="zoom-label" class="tabular-nums zoom-label">100%</span>
+              <button class="chip-btn xs" id="btn-zoom-in">+</button>
+              <button class="chip-btn xs" id="btn-pane-rotate" title="가로/세로 회전 (Portrait/Landscape)"><span data-icon="rotate"></span></button>
+              <select class="device-select" data-pane-idx="0" title="반응형 뷰포트">
+                <option value="desktop">Responsive 100%</option>
+                <option value="mobile">Mobile 390×844</option>
+                <option value="tablet">Tablet 820×1180</option>
+                <option value="laptop">Laptop 1440×900</option>
+              </select>
+            </div>
+          </div>
+          <div id="pane-hosts-0" class="webview-hosts"></div>
+        </div>
+
+        <div id="pane-1" class="viewport-pane hidden" data-pane-idx="1">
+          <div class="pane-mini-bar" id="pane-bar-1">
+            <span class="pane-label" id="pane-label-1">PANE 2</span>
+            <div class="pane-mini-controls">
+              <select class="device-select" data-pane-idx="1" title="반응형 뷰포트">
+                <option value="desktop">Responsive 100%</option>
+                <option value="mobile">Mobile 390×844</option>
+                <option value="tablet">Tablet 820×1180</option>
+                <option value="laptop">Laptop 1440×900</option>
+              </select>
+              <button class="icon-btn xs" data-close-pane="1" data-icon="close"></button>
+            </div>
+          </div>
+          <div id="pane-hosts-1" class="webview-hosts"></div>
+        </div>
+
+        <div id="pane-2" class="viewport-pane hidden" data-pane-idx="2">
+          <div class="pane-mini-bar" id="pane-bar-2">
+            <span class="pane-label" id="pane-label-2">PANE 3</span>
+            <button class="icon-btn xs" data-close-pane="2" data-icon="close"></button>
+          </div>
+          <div id="pane-hosts-2" class="webview-hosts"></div>
+        </div>
+
+        <div id="pane-3" class="viewport-pane hidden" data-pane-idx="3">
+          <div class="pane-mini-bar" id="pane-bar-3">
+            <span class="pane-label" id="pane-label-3">PANE 4</span>
+            <button class="icon-btn xs" data-close-pane="3" data-icon="close"></button>
+          </div>
+          <div id="pane-hosts-3" class="webview-hosts"></div>
+        </div>
+      </main>
+
+      <!-- Dockable Developer Workbench Drawer -->
+      <aside id="dev-drawer" class="side-drawer hidden" aria-label="Developer Workbench">
+        <div class="drawer-header">
+          <div class="drawer-title">
+            <span data-icon="terminal"></span>
+            <span data-i18n="devTitle">Developer Workbench</span>
+          </div>
+          <div class="drawer-header-actions">
+            <button id="btn-open-chromium-devtools" class="chip-btn" title="Chromium DevTools (F12)">
+              <span data-icon="code"></span>
+              <span>DevTools</span>
+            </button>
+            <button id="btn-close-dev" class="icon-btn xs" data-icon="close"></button>
+          </div>
+        </div>
+
+        <div class="drawer-tabs dev-drawer-tabs">
+          <button class="dtab active" data-devtab="console">Console</button>
+          <button class="dtab" data-devtab="api">API & Sec</button>
+          <button class="dtab" data-devtab="utils">Sandbox & Key</button>
+          <button class="dtab" data-devtab="dom">Vitals & DOM</button>
+          <button class="dtab" data-devtab="notes">Notes</button>
+          <button class="dtab" data-devtab="network">Network</button>
+          <button class="dtab" data-devtab="device">Device</button>
+          <button class="dtab" data-devtab="storage">Storage</button>
+        </div>
+
+        <div class="drawer-body">
+          <div id="devpanel-console" class="dev-panel active">
+            <div class="panel-toolbar">
+              <div class="filter-pills">
+                <button class="fpill active" data-level="all">All</button>
+                <button class="fpill" data-level="error">Errors</button>
+                <button class="fpill" data-level="warn">Warn</button>
+              </div>
+              <button id="btn-clear-console" class="chip-btn">Clear</button>
+            </div>
+            <div id="console-log-list" class="console-log-list"></div>
+            <form id="console-eval-form" class="console-eval-form">
+              <span class="eval-prompt">&gt;</span>
+              <input id="console-eval-input" type="text" placeholder="JS Eval (document.title)..." spellcheck="false" />
+              <button type="submit" class="chip-btn accent">Run</button>
+            </form>
+          </div>
+
+          <div id="devpanel-api" class="dev-panel hidden">
+            <div class="api-url-row">
+              <select id="api-method" class="select-input">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+              <input id="api-url" class="text-input" type="text" value="https://httpbin.org/json" />
+              <button id="btn-api-send" class="chip-btn accent">Send</button>
+              <button id="btn-sec-audit" class="chip-btn">Audit</button>
+            </div>
+            <label class="field-label">Headers (JSON)</label>
+            <textarea id="api-headers" class="code-textarea sm" spellcheck="false">{"Accept": "application/json"}</textarea>
+            <label class="field-label">Body</label>
+            <textarea id="api-body" class="code-textarea sm" spellcheck="false" placeholder='{"key": "value"}'></textarea>
+            <div id="api-meta" class="api-meta">
+              <span id="api-status-badge" class="status-badge">READY</span>
+              <span id="api-timing" class="tabular-nums">0 ms</span>
+            </div>
+            <pre id="api-response" class="code-output"></pre>
+          </div>
+
+          <div id="devpanel-utils" class="dev-panel hidden">
+            <div class="util-block">
+              <div class="util-head">
+                <span>Live HTML/CSS/JS Sandbox</span>
+                <button id="btn-run-scratchpad" class="chip-btn accent">Split View 실행</button>
+              </div>
+              <textarea id="scratchpad-html" class="code-textarea" spellcheck="false">&lt;style&gt;
+  body { background:#0B101B; color:#EAF0F8; font-family:system-ui; padding:24px; }
+  .card { border:1px solid #263148; border-radius:14px; padding:20px; background:rgba(20,26,38,0.92); }
+  h2 { color:#38BDF8; margin:0 0 8px; }
+&lt;/style&gt;
+&lt;div class="card"&gt;
+  &lt;h2&gt;Tau Live Sandbox&lt;/h2&gt;
+  &lt;p&gt;Split View에서 실시간으로 HTML/CSS/JS를 테스트하세요.&lt;/p&gt;
+&lt;/div&gt;</textarea>
+            </div>
+
+            <div class="util-block">
+              <div class="util-head">
+                <span>Crypto Secret / UUID / .env Generator</span>
+                <button id="btn-gen-secret" class="chip-btn accent"><span data-icon="key"></span><span>Generate</span></button>
+              </div>
+              <div class="api-url-row">
+                <select id="secret-mode" class="select-input compact">
+                  <option value="password">Password (24ch)</option>
+                  <option value="passphrase">Passphrase</option>
+                  <option value="hex256">256-bit HEX</option>
+                  <option value="uuid">UUID v4</option>
+                  <option value="env">.env Pair</option>
+                </select>
+                <button id="btn-copy-secret" class="chip-btn"><span data-icon="copy"></span><span>Copy</span></button>
+              </div>
+            </div>
+
+            <div class="util-block">
+              <div class="util-head">
+                <span>JSON / JWT / B64 / SHA-256 / Regex</span>
+                <div class="util-btn-group">
+                  <button id="btn-json-pretty" class="chip-btn">JSON</button>
+                  <button id="btn-jwt-decode" class="chip-btn">JWT</button>
+                  <button id="btn-b64-encode" class="chip-btn">B64</button>
+                  <button id="btn-sha256" class="chip-btn">SHA-256</button>
+                </div>
+              </div>
+              <input id="regex-pattern-input" class="text-input" type="text" placeholder="Regex pattern..." />
+              <textarea id="util-input" class="code-textarea sm" spellcheck="false" placeholder="JSON, JWT, Base64 or test string..."></textarea>
+              <button id="btn-regex-test" class="chip-btn">Regex Test</button>
+              <pre id="util-output" class="code-output sm"></pre>
+            </div>
+          </div>
+
+          <div id="devpanel-dom" class="dev-panel hidden">
+            <div class="util-block">
+              <div class="util-head">
+                <span>Localhost Port Radar</span>
+                <button id="btn-scan-ports" class="chip-btn accent"><span data-icon="wifi"></span><span>Scan</span></button>
+              </div>
+              <div id="port-scan-list" class="port-scan-list"></div>
+            </div>
+
+            <div class="dom-actions-grid">
+              <button id="btn-dev-inspector" class="action-tile"><span data-icon="inspect"></span><span>요소 검사 HUD</span></button>
+              <button id="btn-dev-grid-flex" class="action-tile"><span data-icon="grid"></span><span>Grid / Flex 표시</span></button>
+              <button id="btn-dev-palette" class="action-tile"><span data-icon="droplet"></span><span>색상·폰트 추출</span></button>
+              <button id="btn-dev-storage" class="action-tile"><span data-icon="archive"></span><span>Cookie·Storage</span></button>
+              <button id="btn-dev-clear-site" class="action-tile"><span data-icon="trash"></span><span>사이트 데이터 비우기</span></button>
+              <button id="btn-hard-reload" class="action-tile"><span data-icon="reload"></span><span>하드 리로드</span></button>
+              <button id="btn-web-vitals" class="action-tile"><span data-icon="activity"></span><span>Web Vitals 점검</span></button>
+              <button id="btn-dom-outline" class="action-tile"><span data-icon="layers"></span><span>CSS Outline</span></button>
+              <button id="btn-dom-meta" class="action-tile"><span data-icon="globe"></span><span>Meta / DOM</span></button>
+              <button id="btn-eyedropper" class="action-tile"><span data-icon="pipette"></span><span>EyeDropper HEX</span></button>
+              <button id="btn-design-mode" class="action-tile"><span data-icon="code"></span><span>Live Page Edit</span></button>
+              <button id="btn-pip-video" class="action-tile"><span data-icon="pip"></span><span>Video PIP</span></button>
+              <button id="btn-ua-mobile" class="action-tile"><span data-icon="sliders"></span><span>Mobile UA</span></button>
+            </div>
+            <div id="dom-color-chips" class="dom-color-chips hidden"></div>
+            <pre id="dom-output" class="code-output"></pre>
+          </div>
+
+          <div id="devpanel-network" class="dev-panel hidden">
+            <div class="panel-toolbar netlog-toolbar">
+              <input id="netlog-filter" class="text-input" type="text" placeholder="URL 필터..." spellcheck="false" />
+              <label class="netlog-err"><input type="checkbox" id="netlog-errors" /> 오류만</label>
+              <button id="btn-netlog-clear" class="chip-btn">지우기</button>
+            </div>
+            <div id="netlog-summary" class="netlog-summary"></div>
+            <div id="netlog-list" class="netlog-list" role="table" aria-label="Network requests"></div>
+          </div>
+          <div id="devpanel-device" class="dev-panel hidden">
+            <div class="util-block">
+              <div class="util-head"><span>기기 미리보기</span></div>
+              <div class="device-presets" id="device-presets">
+                <button class="chip-btn" data-device="iphone-15">iPhone 15 · 393×852</button>
+                <button class="chip-btn" data-device="galaxy-s24">Galaxy S24 · 384×832</button>
+                <button class="chip-btn" data-device="ipad-air">iPad Air · 820×1180</button>
+                <button class="chip-btn" data-device="laptop">노트북 · 1366×768</button>
+                <button class="chip-btn" data-device="">끄기</button>
+              </div>
+            </div>
+            <div class="util-block">
+              <div class="util-head"><span>localhost 자동 새로고침</span><label class="ui-switch sm"><input type="checkbox" id="toggle-autoreload" /><span class="ui-slider"></span></label></div>
+              <p class="util-sub">로컬 개발 서버(localhost, 127.0.0.1) 페이지 내용이 바뀌면 이 탭을 자동으로 새로고침합니다.</p>
+            </div>
+          </div>
+          <div id="devpanel-storage" class="dev-panel hidden">
+            <div class="panel-toolbar netlog-toolbar">
+              <select id="storage-kind" class="select-input compact">
+                <option value="cookies">Cookies</option>
+                <option value="localStorage">localStorage</option>
+                <option value="sessionStorage">sessionStorage</option>
+              </select>
+              <button id="btn-storage-refresh" class="chip-btn">새로고침</button>
+              <button id="btn-storage-add" class="chip-btn">추가</button>
+            </div>
+            <div id="storage-list" class="storage-list"></div>
+          </div>
+          <div id="devpanel-notes" class="dev-panel hidden">
+            <label class="field-label">Developer Scratch Notes</label>
+            <textarea id="dev-notes-area" class="code-textarea" style="min-height:200px"></textarea>
+            <div class="util-head">
+              <span>Quick JS Snippet</span>
+              <button id="btn-run-snippet-active" class="chip-btn accent">Run on Tab</button>
+            </div>
+            <textarea id="dev-snippet-code" class="code-textarea sm" spellcheck="false">console.log('Page:', document.title, location.href);</textarea>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Dockable Tau Vision AI Copilot Drawer -->
+      <aside id="ai-drawer" class="side-drawer hidden" aria-label="Tau Vision AI Copilot">
+        <div class="drawer-header">
+          <div class="drawer-title">
+            <span data-icon="spark"></span>
+            <span data-i18n="aiTitle">Tau Vision AI</span>
+          </div>
+          <div class="drawer-header-actions">
+            <select id="ai-model-select" class="select-input compact" title="AI 모델 선택"></select>
+            <button id="btn-ai-settings" class="icon-btn xs" title="API 키 설정" data-icon="settings"></button>
+            <button id="btn-close-ai" class="icon-btn xs" data-icon="close"></button>
+          </div>
+        </div>
+
+        <div id="ai-vault-notice" class="ai-vault-notice hidden">
+          <span data-icon="vault"></span>
+          <div class="ai-vault-notice-text">
+            <strong>Zero-Trace Vault Guard</strong>
+            <span>보안탭의 화면과 내용은 AI가 절대 읽을 수 없습니다.</span>
+          </div>
+        </div>
+
+        <div class="ai-quick-actions">
+          <button class="chip-btn" data-ai-quick="summarize">요약</button>
+          <button class="chip-btn" data-ai-quick="code">코드 리뷰</button>
+          <button class="chip-btn" data-ai-quick="errors">에러 해결</button>
+          <button class="chip-btn accent" id="btn-ai-lens"><span data-icon="lens"></span><span>Vision Scan</span></button>
+        </div>
+
+        <div id="ai-messages" class="ai-messages"></div>
+
+        <form id="ai-form" class="ai-form">
+          <textarea
+            id="ai-input"
+            class="ai-input"
+            rows="2"
+            data-i18n-placeholder="aiPlaceholder"
+            placeholder="코드 질문, Vision AI 화면 분석, 보안 점검..."
+          ></textarea>
+          <div class="ai-form-footer">
+            <label class="ai-access-label" title="AI가 현재 웹페이지 내용을 읽을 수 있는지 정합니다">
+              <span data-icon="shield"></span>
+              <span>페이지 읽기</span>
+              <select id="ai-page-access" class="select-input compact" aria-label="AI 페이지 읽기 권한">
+                <option value="allow">전체 허용</option>
+                <option value="ai">AI가 판단</option>
+                <option value="ask">요청 (Ask)</option>
+                <option value="deny">모두 거부</option>
+              </select>
+            </label>
+            <button id="btn-ai-send" type="submit" class="chip-btn accent">
+              <span data-icon="send"></span>
+              <span data-i18n="aiSend">전송</span>
+            </button>
+          </div>
+        </form>
+      </aside>
+    </div>
+
+    <!-- Link Preview Preview Overlay -->
+    <div id="glance-overlay" class="modal-backdrop hidden">
+      <div class="glance-card">
+        <div class="modal-header">
+          <div class="popover-title">
+            <span data-icon="lens"></span>
+            <span id="glance-url-label">Link Preview Preview</span>
+          </div>
+          <div class="drawer-header-actions">
+            <button id="btn-glance-promote" class="chip-btn accent">전체 탭으로 열기</button>
+            <button id="btn-glance-close" class="icon-btn xs" data-icon="close"></button>
+          </div>
+        </div>
+        <div id="glance-host" class="glance-host"></div>
+      </div>
+    </div>
+
+    <!-- PureRead + TTS Sheet -->
+    <div id="reader-overlay" class="reader-overlay hidden">
+      <div class="reader-toolbar">
+        <div class="popover-title">
+          <span data-icon="book"></span>
+          <span>Tau PureRead</span>
+          <span id="reader-stats" class="reader-stats"></span>
+        </div>
+        <div class="reader-controls">
+          <button id="btn-reader-tts" class="chip-btn accent"><span data-icon="play"></span><span>낭독 (TTS)</span></button>
+          <button id="btn-reader-smaller" class="chip-btn">A-</button>
+          <button id="btn-reader-larger" class="chip-btn">A+</button>
+          <button class="chip-btn" data-reader-paper="dark">Dark</button>
+          <button class="chip-btn" data-reader-paper="sepia">Sepia</button>
+          <button class="chip-btn" data-reader-paper="glass">Glass</button>
+          <button id="btn-reader-close" class="icon-btn xs" data-icon="close"></button>
+        </div>
+      </div>
+      <article id="reader-article" class="reader-article"></article>
+    </div>
+
+    <!-- Tab Grid Overview (Ctrl+Shift+O) -->
+    <div id="tab-overview-overlay" class="tab-overview-overlay hidden">
+      <div class="overview-header">
+        <div class="overview-title">
+          <span data-icon="grid"></span>
+          <span>Tab Matrix Overview</span>
+        </div>
+        <div class="overview-actions">
+          <input id="overview-search" class="text-input" type="text" placeholder="Search open tabs..." />
+          <button id="btn-overview-new" class="chip-btn accent">+ Tab</button>
+          <button id="btn-overview-vault" class="chip-btn">+ Vault</button>
+          <button id="btn-overview-close" class="icon-btn xs" data-icon="close"></button>
+        </div>
+      </div>
+      <div id="overview-grid" class="overview-grid"></div>
+    </div>
+
+    <!-- Privacy Blur Curtain (Alt+L) -->
+    <div id="privacy-curtain" class="privacy-curtain hidden">
+      <div class="curtain-card">
+        <span class="curtain-icon" data-icon="vault"></span>
+        <h2>Tau Privacy Curtain</h2>
+        <p>화면이 즉시 블러 잠금되었습니다. 클릭하거나 Alt+L을 눌러 복귀하세요.</p>
+      </div>
+    </div>
+
+    <!-- Zen-Minimalist First-Run Splash & 5-Step Setup Studio -->
+    <div id="onboarding-overlay" class="onboarding-overlay zen-onboarding hidden">
+      <div id="ob-frame-shell" class="ob-frame-shell">
+        <div class="ob-aurora-rim"></div>
+
+        <!-- Stage A: Zen Minimalist Splash (Images 5-6) -->
+        <div id="ob-intro-stage" class="ob-splash-view">
+          <div class="ob-splash-brand-corner">
+            <span class="ob-tau-mark" data-icon="tauLogo"></span>
+          </div>
+          <div class="ob-splash-center">
+            <div class="ob-splash-eyebrow">TAU BROWSER</div>
+            <h1 class="ob-splash-title">
+              <span class="ob-line ob-line-1">A New</span>
+              <span class="ob-line ob-line-2"><em>Advanced</em> Browser</span>
+            </h1>
+          </div>
+          <div class="ob-splash-bottom">
+            <button id="btn-ob-arrow-enter" class="ob-sand-arrow-btn" title="시작하기">
+              <span data-icon="arrowRight"></span>
+            </button>
+            <button id="btn-ob-intro-skip" class="ob-subtle-skip" data-i18n="obIntroSkip">건너뛰고 바로 시작</button>
+          </div>
+        </div>
+
+        <!-- Stage B: Expanded Fullscreen Minimalist 2-Column 5-Step Card (Images 7-8) -->
+        <div id="ob-wizard-card" class="ob-zen-split-card hidden">
+          <div class="ob-zen-left">
+            <div class="ob-left-top">
+              <div class="ob-left-brand">
+                <span class="ob-tau-mark sm" data-icon="tauLogo"></span>
+                <span>Tau Browser</span>
+              </div>
+              <span id="ob-step-counter" class="ob-step-pill">01 / 05</span>
+            </div>
+
+            <div class="ob-left-copy">
+              <h2 id="ob-left-title" data-i18n="obStep0Title">기본 언어와 검색을 맞춰볼까요</h2>
+              <p id="ob-left-desc" data-i18n="obStep0Desc">OS 로케일을 감지해 깔끔한 환경을 준비했습니다.</p>
+            </div>
+
+            <div class="ob-left-progress">
+              <div class="ob-zen-dots" id="onboarding-dots">
+                <button class="ob-dot active" data-ob-step="0"></button>
+                <button class="ob-dot" data-ob-step="1"></button>
+                <button class="ob-dot" data-ob-step="2"></button>
+                <button class="ob-dot" data-ob-step="3"></button>
+                <button class="ob-dot" data-ob-step="4"></button>
+              </div>
+              <div class="ob-left-nav">
+                <button id="btn-ob-prev" class="ob-btn-ghost" data-i18n="obPrev" disabled>이전</button>
+                <button id="btn-ob-back-intro" class="ob-btn-ghost">Intro</button>
+                <button id="btn-ob-skip" class="ob-btn-ghost" data-i18n="obSkip">건너뛰기</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ob-zen-right">
+            <div class="onboarding-stage" id="onboarding-stage">
+              <!-- Step 1 (0): OS Auto Language & Search Engine -->
+              <section class="ob-step active" data-step="0">
+                <div class="ob-toggle-card ob-dark-card">
+                  <div>
+                    <strong>시스템 언어 자동 동기화 <span id="ob-detected-locale-badge" class="status-badge ok" style="margin-left:6px">OS AUTO</span></strong>
+                    <span>현재 PC의 시스템 언어를 감지해 UI와 번역을 맞춥니다.</span>
+                  </div>
+                  <label class="ui-switch"><input type="checkbox" id="ob-auto-lang-toggle" checked /><span class="ui-slider"></span></label>
+                </div>
+                <div class="ob-grid-3" id="ob-lang-choices"></div>
+                <div class="ob-section-title">Default Search Engine</div>
+                <div class="ob-grid-4" id="ob-search-choices">
+                  <button class="ob-choice active" data-ob-search="duckduckgo"><strong>DuckDuckGo</strong><span>Privacy</span></button>
+                  <button class="ob-choice" data-ob-search="google"><strong>Google</strong><span>Search</span></button>
+                  <button class="ob-choice" data-ob-search="brave"><strong>Brave</strong><span>Independent</span></button>
+                  <button class="ob-choice" data-ob-search="naver"><strong>Naver</strong><span>Korea</span></button>
+                </div>
+              </section>
+
+              <!-- Step 2 (1): Color, Gradient & Opacity Studio (Image 8) -->
+              <section class="ob-step hidden" data-step="1">
+                <div class="ob-step-mini-head">
+                  <span class="ob-pill-tag">Theme · Gradient · Opacity</span>
+                  <div class="ob-pill-presets">
+                    <button type="button" class="chip-btn xs" id="ob-pill-glass-all">전체 투명</button>
+                    <button type="button" class="chip-btn xs" id="ob-pill-glass-top">상단바만</button>
+                    <button type="button" class="chip-btn xs" id="ob-pill-glass-side">사이드바만</button>
+                  </div>
+                </div>
+                <div id="ob-color-studio-mount"></div>
+                <div style="display:none">
+                  <input type="checkbox" id="ob-glass-toggle" checked />
+                  <input type="checkbox" id="ob-glass-topbar-toggle" />
+                  <input type="checkbox" id="ob-glass-sidebar-toggle" />
+                  <div id="ob-theme-choices">
+                    <button class="ob-choice active" data-ob-theme="aether-glass"></button>
+                    <button class="ob-choice" data-ob-theme="lumen-frost"></button>
+                    <button class="ob-choice" data-ob-theme="crimson-pulse"></button>
+                    <button class="ob-choice" data-ob-theme="amber-forge"></button>
+                    <button class="ob-choice" data-ob-theme="prism-aurora"></button>
+                    <button class="ob-choice" data-ob-theme="cobalt-eclipse"></button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Step 3 (2): Chrome Data, Keychain & Layout -->
+              <section class="ob-step hidden" data-step="2">
+                <div class="ob-toggle-card ob-dark-card">
+                  <div>
+                    <strong>감지된 Google Chrome 프로필</strong>
+                    <span id="ob-chrome-prof-desc">PC 내 로컬 Chrome 프로필 스캔 중...</span>
+                  </div>
+                  <select id="ob-chrome-prof-select" class="select-input" style="min-width:170px"></select>
+                </div>
+                <div class="ob-grid-3">
+                  <button class="ob-choice" id="btn-ob-import-chrome" style="grid-column:span 2">
+                    <strong>Chrome 북마크 · 기록 원클릭 가져오기</strong>
+                    <span id="ob-chrome-import-status">클릭하면 즉시 Tau 북마크와 기록에 병합됩니다.</span>
+                  </button>
+                  <button class="ob-choice" id="btn-ob-import-csv">
+                    <strong>비밀번호 CSV</strong>
+                    <span>DPAPI 키체인 이관</span>
+                  </button>
+                </div>
+                <div class="ob-section-title">인터페이스 레이아웃</div>
+                <div class="ob-grid-4" id="ob-layout-choices">
+                  <button class="ob-choice active" data-ob-layout="horizon"><strong>Horizon</strong><span>밸런스 캡슐</span></button>
+                  <button class="ob-choice" data-ob-layout="monolith"><strong>Monolith</strong><span>수직 사이드바</span></button>
+                  <button class="ob-choice" data-ob-layout="nexus"><strong>Nexus</strong><span>상단 집중형</span></button>
+                  <button class="ob-choice" data-ob-layout="vector"><strong>Vector</strong><span>슬림 레일</span></button>
+                </div>
+              </section>
+
+              <!-- Step 4 (3): Motion Physics & Preload Speed -->
+              <section class="ob-step hidden" data-step="3">
+                <div class="ob-section-title">모션 스타일</div>
+                <div class="ob-grid-4" id="ob-style-choices">
+                  <button class="ob-choice ob-style-card active" data-ob-style="kinetic-silk"><div><strong>Kinetic Silk</strong><span>Quintic</span></div><svg class="ob-curve" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 21C9 3 19 3 37 3"/></svg></button>
+                  <button class="ob-choice ob-style-card" data-ob-style="pulse-spring"><div><strong>Pulse Spring</strong><span>Bounce</span></div><svg class="ob-curve" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 21C9 -2 15 -3 21 5S31 3 37 3"/></svg></button>
+                  <button class="ob-choice ob-style-card" data-ob-style="tachyon-snap"><div><strong>Tachyon Snap</strong><span>low-latency</span></div><svg class="ob-curve" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 21L9 3H37"/></svg></button>
+                  <button class="ob-choice ob-style-card" data-ob-style="velvet-drift"><div><strong>Velvet Drift</strong><span>Dissolve</span></div><svg class="ob-curve" viewBox="0 0 40 24" aria-hidden="true"><path d="M3 21C17 21 23 3 37 3"/></svg></button>
+                </div>
+                <div class="ob-section-title">애니메이션 속도</div>
+                <div class="ob-segment" id="ob-intensity-choices" role="radiogroup">
+                  <button class="ob-seg" role="radio" data-ob-intensity="off"><strong>Off</strong><span>0ms</span></button>
+                  <button class="ob-seg" role="radio" data-ob-intensity="subtle"><strong>Subtle</strong><span>90ms</span></button>
+                  <button class="ob-seg active" role="radio" data-ob-intensity="balanced"><strong>Balanced</strong><span>240ms</span></button>
+                  <button class="ob-seg" role="radio" data-ob-intensity="expressive"><strong>Expressive</strong><span>340ms+</span></button>
+                </div>
+                <div class="motion-demo-box ob-dark-card">
+                  <div id="ob-motion-preview-pill" class="motion-demo-pill">Tau Motion Preview</div>
+                  <button id="btn-ob-test-motion" class="chip-btn accent" data-i18n="secMotionTest">모션 테스트</button>
+                </div>
+                <div class="ob-grid-3" style="grid-template-columns:1fr 1fr">
+                  <div class="ob-toggle-card ob-dark-card">
+                    <div><strong>비활성 탭 절전</strong><span>RAM 자동 회수</span></div>
+                    <label class="ui-switch"><input type="checkbox" id="ob-mem-saver-toggle" checked /><span class="ui-slider"></span></label>
+                  </div>
+                  <div class="ob-toggle-card ob-dark-card">
+                    <div><strong>페이지 미리 로드</strong><span>링크 호버 프리페치</span></div>
+                    <label class="ui-switch"><input type="checkbox" id="ob-ext-preload-toggle" checked /><span class="ui-slider"></span></label>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Step 5 (4): Security & Ready for Minimalist Showcase -->
+              <section class="ob-step hidden" data-step="4">
+                <div class="ob-grid-3">
+                  <div class="ob-toggle-card ob-dark-card">
+                    <div><strong>보호 기능 차단</strong><span>트래커 방어</span></div>
+                    <label class="ui-switch"><input type="checkbox" id="ob-shield-toggle" checked /><span class="ui-slider"></span></label>
+                  </div>
+                  <div class="ob-toggle-card ob-dark-card">
+                    <div><strong>자동 완성</strong><span>DPAPI 키체인</span></div>
+                    <label class="ui-switch"><input type="checkbox" id="ob-autofill-toggle" checked /><span class="ui-slider"></span></label>
+                  </div>
+                  <div class="ob-toggle-card ob-dark-card">
+                    <div><strong>Vault 파쇄</strong><span>종료 시 삭제</span></div>
+                    <label class="ui-switch"><input type="checkbox" id="ob-shred-exit-toggle" checked /><span class="ui-slider"></span></label>
+                  </div>
+                </div>
+                <div class="ob-summary-grid">
+                  <div class="ob-summary-item ob-dark-card">
+                    <span data-icon="sparkles"></span>
+                    <div><strong>Tau Showcase (tau://showcase)</strong><span>설정을 마치면 미니멀한 기능 쇼케이스에서 주요 도구를 바로 실행할 수 있습니다.</span></div>
+                  </div>
+                  <div class="ob-summary-item ob-dark-card">
+                    <span data-icon="puzzle"></span>
+                    <div><strong>Extensions &amp; Vision AI</strong><span id="ob-chrome-ext-summary">로컬 확장 스캔 중...</span></div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="ob-right-footer">
+              <button id="btn-ob-next" class="ob-sand-pill-btn" data-i18n="obNext">다음 단계 →</button>
+              <button id="btn-ob-finish" class="ob-sand-pill-btn hidden" data-i18n="obFinish">Tau 시작하기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean Workspace Container Selector Popover -->
+    <div id="workspace-popover" class="floating-popover ws-popover hidden">
+      <div class="popover-header">
+        <div class="popover-title"><span data-icon="layers"></span><span>Workspaces</span></div>
+        <button id="btn-close-ws-popover" class="icon-btn xs" data-icon="close"></button>
+      </div>
+      <div id="workspace-popover-list" class="ws-popover-list"></div>
+      <div class="ws-popover-footer">
+        <button id="btn-ws-open-vault-tab" class="chip-btn sm"><span data-icon="vault"></span><span>보안탭 열기</span></button>
+        <button id="btn-ws-open-vault-win" class="chip-btn sm accent"><span data-icon="externalLink"></span><span>보안 창으로 띄우기</span></button>
+      </div>
+    </div>
+
+    <!-- Tab Right-Click Context Menu -->
+    <div id="tab-context-menu" class="tab-context-menu hidden"></div>
+
+    <!-- Quick Launch Right-Click Context Menu -->
+    <div id="quicklaunch-context-menu" class="tab-context-menu hidden"></div>
+    <div id="rail-site-menu" class="tab-context-menu hidden"></div>
+    <div id="perm-prompt" class="perm-prompt hidden" role="dialog" aria-live="assertive"></div>
+    <div id="ext-protocol-prompt" class="perm-prompt ext-protocol-prompt hidden" role="dialog" aria-live="assertive"></div>
+    <div id="rail-add-popover" class="floating-popover rail-add-popover hidden"></div>
+
+    <!-- Clean Share & QR Popover -->
+    <div id="share-popover" class="floating-popover share-popover hidden">
+      <div class="popover-header">
+        <div class="popover-title"><span data-icon="qr"></span><span>클린 공유 & QR</span></div>
+        <button id="btn-close-share" class="icon-btn xs" data-icon="close"></button>
+      </div>
+      <div class="qr-preview-box">
+        <div id="qr-svg-wrap" class="qr-svg-wrap"></div>
+        <div style="display:flex;flex-direction:column;gap:4px;min-width:0;flex:1;">
+          <strong style="font-size:12px;">추적 파라미터 자동 제거됨</strong>
+          <span id="share-clean-url" style="font-size:11px;color:var(--text-secondary);word-break:break-all;max-height:48px;overflow:hidden;"></span>
+        </div>
+      </div>
+      <div class="home-links-row">
+        <button id="btn-copy-clean-url" class="chip-btn accent">Clean URL 복사</button>
+        <button id="btn-copy-md-link" class="chip-btn">Markdown 복사</button>
+      </div>
+    </div>
+
+    <!-- Google Translate Style Page Language Picker Popover -->
+    <div id="translate-popover" class="floating-popover translate-popover hidden">
+      <div class="popover-header">
+        <div class="popover-title">
+          <span class="translate-g-badge" aria-hidden="true">G</span>
+          <span data-icon="languages"></span>
+          <span>Google 번역 · 페이지 번역</span>
+        </div>
+        <button id="btn-close-translate" class="icon-btn xs" data-icon="close"></button>
+      </div>
+      <div class="translate-route-bar">
+        <span id="translate-source-pill" class="translate-source-pill">자동 감지</span>
+        <span class="translate-route-arrow">→</span>
+        <span id="translate-target-badge" class="translate-target-badge">한국어</span>
+      </div>
+      <div id="translate-quick-pills" class="translate-tabs-bar"></div>
+      <div id="translate-lang-drawer" class="translate-lang-drawer hidden">
+        <input id="inp-translate-lang-search" class="text-input translate-lang-search" type="text" placeholder="언어 검색 (예: 한국어, English, 日本語, French)..." />
+        <div id="translate-lang-grid" class="translate-lang-grid"></div>
+      </div>
+      <div class="translate-status-row">
+        <span id="translate-status-text" class="translate-status-text">번역할 언어를 선택하세요.</span>
+      </div>
+      <div class="translate-footer">
+        <label class="translate-preserve-label">
+          <input type="checkbox" id="chk-translate-preserve-code" checked />
+          <span>코드 블록 유지</span>
+        </label>
+        <div class="translate-footer-actions">
+          <button id="btn-translate-more-toggle" class="chip-btn">다른 언어 ▾</button>
+          <button id="btn-translate-restore" class="chip-btn hidden">원본 표시</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zen / Chrome Style 3-Dot Browser Main Menu -->
+    <div id="main-menu-popover" class="floating-popover main-menu-popover hidden" role="menu">
+      <div class="mm-scroll">
+      <button class="mm-status-banner" type="button" disabled>
+        <span class="mm-status-text" id="mm-status-text">Tau Browser · 최신 상태</span>
+        <span class="mm-status-dot-badge" id="mm-status-badge" aria-hidden="true">✓</span>
+      </button>
+      <div class="mm-profile-row">
+        <span class="mm-profile-label" id="mm-profile-label">동기화 및 데이터 저장</span>
+        <button class="chip-btn xs" id="mm-btn-profile">프로필 설정</button>
+      </div>
+      <div class="mm-sep"></div>
+
+      <button class="mm-item" data-mm-act="new-tab"><span class="mm-ico" data-icon="plus"></span><span class="mm-lbl">새 탭</span><kbd class="mm-kbd">Ctrl+T</kbd></button>
+      <button class="mm-item" data-mm-act="new-window"><span class="mm-ico" data-icon="layers"></span><span class="mm-lbl">새 창</span><kbd class="mm-kbd">Ctrl+N</kbd></button>
+      <button class="mm-item" data-mm-act="new-blank-window"><span class="mm-ico" data-icon="globe"></span><span class="mm-lbl">새 빈 창</span><kbd class="mm-kbd">Ctrl+Shift+N</kbd></button>
+      <button class="mm-item" data-mm-act="new-private-window"><span class="mm-ico" data-icon="vault"></span><span class="mm-lbl">새 보안 창</span><kbd class="mm-kbd">Ctrl+Shift+P</kbd></button>
+      <button class="mm-item" data-mm-act="lockdown"><span class="mm-ico" data-icon="lock"></span><span class="mm-lbl">최고 보안 모드</span><span class="mm-state" id="mm-lockdown-state">꺼짐</span></button>
+      <div class="mm-sep"></div>
+
+      <button class="mm-item mm-has-sub" data-mm-sub="history"><span class="mm-ico" data-icon="clock"></span><span class="mm-lbl">방문 기록</span><span class="mm-chev" data-icon="chevronRight"></span></button>
+      <button class="mm-item mm-has-sub" data-mm-sub="bookmarks"><span class="mm-ico" data-icon="bookmark"></span><span class="mm-lbl">북마크</span><span class="mm-chev" data-icon="chevronRight"></span></button>
+      <button class="mm-item" data-mm-act="downloads"><span class="mm-ico" data-icon="download"></span><span class="mm-lbl">다운로드</span><kbd class="mm-kbd">Ctrl+J</kbd></button>
+      <button class="mm-item" data-mm-act="passwords"><span class="mm-ico" data-icon="key"></span><span class="mm-lbl">비밀번호</span></button>
+      <button class="mm-item" data-mm-act="extensions"><span class="mm-ico" data-icon="puzzle"></span><span class="mm-lbl">확장 프로그램 및 테마</span><kbd class="mm-kbd">Ctrl+Shift+F</kbd></button>
+      <div class="mm-sep"></div>
+
+      <button class="mm-item" data-mm-act="print"><span class="mm-ico" data-icon="printer"></span><span class="mm-lbl">인쇄...</span><kbd class="mm-kbd">Ctrl+P</kbd></button>
+      <button class="mm-item" data-mm-act="save-page"><span class="mm-ico" data-icon="save"></span><span class="mm-lbl">다른 이름으로 페이지 저장...</span><kbd class="mm-kbd">Ctrl+Shift+Alt+S</kbd></button>
+      <button class="mm-item" data-mm-act="translate"><span class="mm-ico" data-icon="languages"></span><span class="mm-lbl">페이지 번역...</span></button>
+      <button class="mm-item" data-mm-act="find"><span class="mm-ico" data-icon="search"></span><span class="mm-lbl">페이지에서 찾기...</span><kbd class="mm-kbd">Ctrl+F</kbd></button>
+      <div class="mm-sep"></div>
+
+      <div class="mm-zoom-row">
+        <span class="mm-zoom-label">확대/축소</span>
+        <div class="mm-zoom-controls">
+          <button class="mm-zoom-btn" id="mm-zoom-out" title="축소">−</button>
+          <span class="mm-zoom-val tabular-nums" id="mm-zoom-val">100%</span>
+          <button class="mm-zoom-btn" id="mm-zoom-in" title="확대">+</button>
+        </div>
+        <button class="mm-zoom-btn mm-fs-btn" id="mm-fullscreen" title="전체 화면" data-icon="fullscreen"></button>
+      </div>
+      <div class="mm-sep"></div>
+
+      <button class="mm-item" data-mm-act="settings"><span class="mm-ico" data-icon="settings"></span><span class="mm-lbl">설정</span></button>
+      <button class="mm-item mm-has-sub" data-mm-sub="more-tools"><span class="mm-ico" data-icon="sliders"></span><span class="mm-lbl">도구 더보기</span><span class="mm-chev" data-icon="chevronRight"></span></button>
+      <button class="mm-item mm-has-sub" data-mm-sub="help"><span class="mm-ico" data-icon="helpCircle"></span><span class="mm-lbl">도움말</span><span class="mm-chev" data-icon="chevronRight"></span></button>
+      <div class="mm-sep"></div>
+
+      <button class="mm-item danger" data-mm-act="exit"><span class="mm-ico" data-icon="logOut"></span><span class="mm-lbl">종료</span><kbd class="mm-kbd">Ctrl+Shift+Q</kbd></button>
+
+      </div>
+      <div id="mm-submenu" class="mm-submenu hidden"></div>
+    </div>
+
+    <!-- Shields & Security Check Popover -->
+    <div id="security-popover" class="floating-popover hidden">
+      <div class="popover-header">
+        <div class="popover-title">
+          <span data-icon="shield"></span>
+          <span>Shields & Vault</span>
+        </div>
+        <button id="btn-close-security" class="icon-btn xs" data-icon="close"></button>
+      </div>
+
+      <div class="site-shield-banner">
+        <div>
+          <strong id="shield-site-host">Global Shields</strong>
+          <span id="shield-site-sub">보호 활성화됨</span>
+        </div>
+        <label class="ui-switch"><input type="checkbox" id="toggle-site-shield" checked /><span class="ui-slider"></span></label>
+      </div>
+
+      <div class="security-stats-grid">
+        <div class="stat-box"><span class="stat-value tabular-nums" id="stat-trackers">0</span><span class="stat-label">트래커 차단</span></div>
+        <div class="stat-box"><span class="stat-value tabular-nums" id="stat-scrubbed">0</span><span class="stat-label">파라미터 / De-AMP</span></div>
+        <div class="stat-box"><span class="stat-value tabular-nums" id="stat-https">0</span><span class="stat-label">HTTPS 승격</span></div>
+        <div class="stat-box"><span class="stat-value tabular-nums" id="stat-shredded">0</span><span class="stat-label">보안탭 파쇄</span></div>
+      </div>
+
+      <div class="security-toggles">
+        <div class="toggle-row">
+          <span>광고 및 트래커 방화벽</span>
+          <label class="ui-switch sm"><input type="checkbox" data-sec-setting="adTrackerBlock" checked /><span class="ui-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>AMP Unwrap & URL 정제</span>
+          <label class="ui-switch sm"><input type="checkbox" data-sec-setting="deAmpEnabled" checked /><span class="ui-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>현재 탭 JavaScript 차단 (NoScript)</span>
+          <label class="ui-switch sm"><input type="checkbox" id="toggle-tab-noscript" /><span class="ui-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>쿠키 배너 자동 숨김</span>
+          <label class="ui-switch sm"><input type="checkbox" data-sec-setting="cookieBannerBlock" checked /><span class="ui-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>보안탭 OS 화면 캡처 차단</span>
+          <label class="ui-switch sm"><input type="checkbox" data-sec-setting="contentProtectionOnVault" checked /><span class="ui-slider"></span></label>
+        </div>
+      </div>
+
+      <div class="tor-proxy-row">
+        <span class="field-label">Vault Proxy / Tor:</span>
+        <select id="vault-proxy-select" class="select-input compact">
+          <option value="direct">Direct (RAM Isolated)</option>
+          <option value="tor">Tor 모드</option>
+          <option value="tor-chain">Tor → 출구 프록시 체인</option>
+        </select>
+        <span id="tor-status-tag" class="status-badge">CHECK</span>
+      </div>
+      <div id="vault-chain-row" class="tor-proxy-row hidden" style="margin-top:6px;">
+        <input id="vault-chain-rules" class="text-input compact" type="text" placeholder="socks5://host:1080 / http://host:8080" style="flex:1;min-width:0;" />
+        <button id="btn-vault-chain-apply" class="chip-btn xs" type="button">적용</button>
+      </div>
+
+      <div class="audit-section">
+        <div class="audit-title">실시간 보안 감사 로그</div>
+        <div id="security-audit-list" class="audit-list"></div>
+      </div>
+    </div>
+
+    <!-- Tab Hover Memory & Preview Card -->
+    <div id="tab-hover-card" class="tab-hover-card hidden">
+      <img id="tab-hover-thumb" class="tab-hover-thumb hidden" alt="" />
+      <div class="tab-hover-meta">
+        <div id="tab-hover-title" class="tab-hover-title">Tab Title</div>
+        <div id="tab-hover-domain" class="tab-hover-domain">example.com</div>
+        <div id="tab-hover-mem" class="tab-hover-mem">메모리 사용량: 0 MB</div>
+      </div>
+    </div>
+
+    <!-- Floating Password Save Prompt -->
+    <div id="password-save-popover" class="floating-popover password-save-popover hidden">
+      <div class="popover-header">
+        <div class="popover-title"><span data-icon="key"></span><span>Tau 키체인에 비밀번호 저장</span></div>
+        <button id="btn-close-pw-save" class="icon-btn xs" data-icon="close"></button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div id="pw-save-site" style="font-size:12px;color:var(--text-secondary);"></div>
+        <input id="pw-save-user" class="text-input" type="text" placeholder="사용자 이름 또는 이메일" />
+        <div class="pw-reveal-row">
+          <input id="pw-save-pass" class="text-input" type="password" placeholder="비밀번호" autocomplete="off" />
+          <button id="btn-pw-save-eye" class="icon-btn" type="button" title="비밀번호 보기" aria-label="비밀번호 보기" data-icon="eye"></button>
+        </div>
+      </div>
+      <div class="home-links-row" style="justify-content:flex-end;">
+        <button id="btn-pw-save-dismiss" class="chip-btn">안 함</button>
+        <button id="btn-pw-save-confirm" class="apple-pill-btn primary">키체인에 저장</button>
+      </div>
+    </div>
+
+    <!-- Floating Keychain Site Autofill Picker -->
+    <div id="keychain-fill-popover" class="floating-popover keychain-fill-popover hidden">
+      <div class="popover-header">
+        <div class="popover-title"><span data-icon="key"></span><span>Tau 키체인 자동 완성</span></div>
+        <button id="btn-close-kc-fill" class="icon-btn xs" data-icon="close"></button>
+      </div>
+      <div id="kc-fill-list" class="audit-list" style="max-height:240px;"></div>
+      <div class="home-links-row">
+        <button id="btn-kc-open-mgr" class="chip-btn">비밀번호 · 자동 완성 관리</button>
+      </div>
+    </div>
+
+    <!-- Floating Performance Alert Toast -->
+    <div id="perf-alert-banner" class="perf-alert-banner hidden">
+      <span data-icon="activity" style="color:var(--warn);"></span>
+      <div style="flex:1;min-width:0;">
+        <strong style="display:block;font-size:12px;">성능 문제 알림</strong>
+        <span id="perf-alert-text" style="color:var(--text-secondary);font-size:11px;"></span>
+      </div>
+      <button id="btn-perf-alert-sleep" class="apple-pill-btn primary">절전</button>
+      <button id="btn-perf-alert-close" class="icon-btn xs" data-icon="close"></button>
+    </div>
+
+    <!-- Floating Downloads Popover -->
+    <div id="downloads-popover" class="floating-popover hidden">
+      <div class="popover-header">
+        <div class="popover-title"><span data-icon="download"></span><span>Downloads</span></div>
+        <button id="btn-close-downloads" class="icon-btn xs" data-icon="close"></button>
+      </div>
+      <div id="downloads-list" class="audit-list" style="max-height:260px"></div>
+    </div>
+
+    <!-- Floating Extension Popup Host -->
+    <div id="extension-popup-popover" class="floating-popover ext-popup hidden">
+      <div class="popover-header">
+        <span id="ext-popup-title">Extension</span>
+        <div class="ext-popup-actions">
+          <button id="btn-ext-popup-tab" class="chip-btn xs" title="새 탭에서 열기">새 탭</button>
+          <button id="btn-close-ext-popup" class="icon-btn xs" data-icon="close"></button>
+        </div>
+      </div>
+      <div id="ext-popup-container" class="ext-popup-container"></div>
+    </div>
+
+    <!-- Modals Backdrop -->
+    <div id="modal-backdrop" class="modal-backdrop hidden">
+      <div id="ext-modal" class="modal-dialog hidden" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <div class="popover-title"><span data-icon="puzzle"></span><span>확장프로그램 센터 (.crx 호환)</span></div>
+          <button id="btn-close-ext-modal" class="icon-btn xs" data-icon="close"></button>
+        </div>
+
+        <div class="ext-install-bar">
+          <input id="cws-url-input" class="text-input" type="text" placeholder="Chrome Web Store URL 또는 32자 확장 ID 입력..." />
+          <button id="btn-cws-fetch" class="chip-btn accent">Web Store 설치</button>
+          <button id="btn-load-unpacked" class="chip-btn">압축해제 폴더 로드</button>
+        </div>
+        <div id="ext-status-banner" class="ext-status-banner hidden"></div>
+
+        <div class="ext-columns">
+          <div class="ext-col">
+            <div class="ext-col-head"><span>Tau에 설치됨</span><span id="installed-ext-count" class="tabular-nums">0</span></div>
+            <div id="installed-ext-list" class="ext-list"></div>
+          </div>
+          <div class="ext-col">
+            <div class="ext-col-head"><span>로컬 Chrome에서 가져오기</span><button id="btn-rescan-chrome" class="chip-btn">다시 스캔</button></div>
+            <div id="chrome-ext-list" class="ext-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ai-settings-modal" class="modal-dialog sm hidden" role="dialog" aria-modal="true">
+        <div class="modal-header">
+          <div class="popover-title"><span data-icon="settings"></span><span>Tau AI 설정</span></div>
+          <button id="btn-close-ai-settings" class="icon-btn xs" data-icon="close"></button>
+        </div>
+        <div class="modal-body-stack">
+          <label class="field-label">Gemini API Key</label>
+          <input id="ai-key-input" class="text-input" type="password" autocomplete="off" />
+          <label class="field-label">Default Model</label>
+          <select id="ai-default-model" class="select-input"></select>
+          <div class="modal-footer-actions"><button id="btn-save-ai-settings" class="chip-btn accent">Save</button></div>
+        </div>
+      </div>
+
+      <div id="command-palette" class="modal-dialog cmd hidden" role="dialog" aria-modal="true">
+        <div class="cmd-search-row">
+          <span data-icon="search"></span>
+          <input id="cmd-input" type="text" placeholder="명령, 탭 이동, 테마, Resource Monitor, Boosts, 보안탭..." autocomplete="off" />
+          <kbd>ESC</kbd>
+        </div>
+        <div id="cmd-results" class="cmd-results"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

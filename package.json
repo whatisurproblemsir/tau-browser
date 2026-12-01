@@ -1,0 +1,99 @@
+{
+  "name": "veynx-browser",
+  "version": "1.9.9",
+  "displayVersion": "0.7 Beta",
+  "description": "Tau — A New Advanced Browser",
+  "main": "src/main/main.js",
+  "author": "VEYNX",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke-test",
+    "gen-icon": "node scripts/generate-icon.js",
+    "dist": "npm run gen-icon && node scripts/build-windows.js",
+    "dist:mac": "node scripts/build-mac.js",
+    "test": "node --test tests/security.test.cjs tests/release-display.test.cjs tests/installer-version.test.cjs tests/updater.test.cjs tests/signed-update.test.cjs tests/weather-sky.test.mjs tests/ai-guard.test.cjs && node tests/run-tests.mjs"
+  },
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "dompurify": "3.5.0",
+    "electron-chrome-extensions": "^4.10.0",
+    "electron-updater": "^6.8.11",
+    "qrcode": "^1.5.4",
+    "semver": "^7.7.3"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "rcedit": "^5.0.2"
+  },
+  "build": {
+    "appId": "com.tau.browser",
+    "productName": "Tau",
+    "afterPack": "scripts/after-pack.js",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "assets/*.ico",
+      "node_modules/electron-chrome-extensions/dist/**"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "mac": {
+      "icon": "assets/tau-logo-master.png",
+      "category": "public.app-category.utilities",
+      "identity": "-",
+      "forceCodeSigning": true,
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "notarize": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Tau Browser",
+      "artifactName": "Tau-Setup-${version}.exe",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "include": "build/installer.nsh"
+    },
+    "portable": {
+      "artifactName": "Tau.exe"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://e8uetp4by5agyahd.public.blob.vercel-storage.com/updates/win-v2"
+      }
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "loadBrowserProcessSpecificV8Snapshot": false
+    }
+  }
+}

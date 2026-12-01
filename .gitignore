@@ -1,0 +1,11 @@
+node_modules/
+release/
+.env
+.env.*
+*.key
+*.p12
+*.pfx
+*.pem
+!src/main/update-public-key.pem
+*.log
+.vercel/
