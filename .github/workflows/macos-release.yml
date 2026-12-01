@@ -1,0 +1,89 @@
+name: Build macOS 0.7 Beta
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/macos-release.yml']
+permissions:
+  contents: read
+jobs:
+  dmg:
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64, macho: arm64 }
+          - { runner: macos-15-intel, arch: x64, macho: x86_64 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      ARCH: ${{ matrix.arch }}
+      MACHO: ${{ matrix.macho }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: v0.7-beta
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --no-audit --no-fund
+      - run: npm run dist:mac -- "$ARCH"
+      - name: Verify the disk and installed application
+        shell: bash
+        run: |
+          set -euo pipefail
+          image="release/macos/Tau-0.7-Beta-mac-$ARCH.dmg"
+          hdiutil verify "$image"
+          work=$(mktemp -d "$RUNNER_TEMP/tau-mac.XXXXXX")
+          mkdir "$work/mount"
+          pid=
+          cleanup() {
+            if [ -n "$pid" ]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
+            hdiutil detach "$work/mount" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+          hdiutil attach "$image" -nobrowse -readonly -mountpoint "$work/mount"
+          app="$work/mount/Tau.app"
+          codesign --verify --strict --deep "$app"
+          test "$(lipo -archs "$app/Contents/MacOS/Tau")" = "$MACHO"
+          "$app/Contents/MacOS/Tau" --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 >"$work/app.log" 2>&1 &
+          pid=$!
+          if ! node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { setTimeout as delay } from 'node:timers/promises';
+          for (let i = 0; i < 30; i++) {
+            try {
+              const targets = await (await fetch('http://127.0.0.1:9222/json/list', {signal: AbortSignal.timeout(1500)})).json();
+              const page = targets.find((t) => t.type === 'page' && new URL(t.url).pathname.endsWith('/renderer/index.html'));
+              if (!page) throw new Error('Tau page unavailable');
+              const ws = new WebSocket(page.webSocketDebuggerUrl);
+              try {
+                const result = await new Promise((resolve, reject) => {
+                  const timer = setTimeout(() => reject(new Error('renderer timeout')), 1800);
+                  ws.addEventListener('open', () => ws.send(JSON.stringify({ id: 1, method: 'Runtime.evaluate', params: {
+                    expression: '({ toolbar: Boolean(document.querySelector("#btn-main-menu")), mac: window.veynx.app.isMac, testHooks: typeof window.__veynxTest })',
+                    returnByValue: true
+                  } })), {once:true});
+                  ws.addEventListener('message', ({data}) => {
+                    const r = JSON.parse(data);
+                    if (r.id === 1) { clearTimeout(timer); resolve(r.result?.result?.value); }
+                  });
+                  ws.addEventListener('error', () => { clearTimeout(timer); reject(new Error('no renderer')); }, {once:true});
+                });
+                assert.deepEqual(result, {toolbar: true, mac: true, testHooks: 'undefined'});
+                console.log('Mac app launched with no production test hooks.');
+                process.exit(0);
+              } finally { ws.close(); }
+            } catch (error) { if (i === 29) throw error; await delay(1000); }
+          }
+          NODE
+          then cat "$work/app.log"; exit 1; fi
+          shasum -a 256 "$image"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: tau-mac-${{ matrix.arch }}
+          path: release/macos/Tau-0.7-Beta-mac-${{ matrix.arch }}.dmg
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
