@@ -11,6 +11,7 @@
     "smoke": "electron . --smoke-test",
     "gen-icon": "node scripts/generate-icon.js",
     "dist": "npm run gen-icon && node scripts/build-windows.js",
+    "dist:signed": "node scripts/build-signed-windows.cjs",
     "dist:mac": "node scripts/build-mac.js",
     "test": "node --test tests/security.test.cjs tests/release-display.test.cjs tests/installer-version.test.cjs tests/updater.test.cjs tests/signed-update.test.cjs tests/weather-sky.test.mjs tests/ai-guard.test.cjs && node tests/run-tests.mjs"
   },

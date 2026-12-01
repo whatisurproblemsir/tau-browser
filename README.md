@@ -14,6 +14,6 @@ Build the Windows installer on Windows with `npm run dist`. Build macOS disk ima
 
 ## Release verification
 
-Run `node scripts/sign-update.cjs` after the Windows build with `TAU_UPDATE_PRIVATE_KEY_FILE` pointing to the protected private signing key outside the source tree. The script signs the installer metadata for both update channels and verifies each signature against the embedded public key. Publish the verified metadata alongside the final installer. The first signed-update-capable Windows release is installed manually.
+Run `npm run dist:signed` on Windows with `TAU_UPDATE_PRIVATE_KEY_FILE` pointing to the protected private signing key outside the source tree. This builds the installer, signs the metadata for both update channels, and verifies each signature against the embedded public key. Publish the verified metadata alongside the final installer. The first signed-update-capable Windows release is installed manually.
 
 The released source is tagged by version. See [SECURITY.md](SECURITY.md) for private vulnerability reports.
